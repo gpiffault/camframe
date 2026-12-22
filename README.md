@@ -20,6 +20,14 @@ Developed because **Logi Tune** (and **RightSight** auto-framing) isn't availabl
 
 Install the `v4l2loopback` kernel module if it isn't already installed (for example, `v4l2loopback-dkms` on Debian/Ubuntu/Arch, or `v4l2loopback` from RPM Fusion on Fedora). When you launch **CamFrame**, click the **Load** button in the banner — it uses `pkexec` to create `/dev/video10` labeled **`CamFrame`** and asks whether to persist it across reboots.
 
+## Download
+
+Prebuilt `x86_64` Linux binaries (**AppImage** and **standalone binary**, built on Ubuntu 24.04 for `glibc >= 2.39`) are available on [GitHub Releases](https://github.com/gpiffault/camframe/releases).
+
+- **AppImage:** bundles GTK 4 and runtime libraries (`chmod +x` and run).
+- **Standalone binary:** requires system `GTK 4 >= 4.14`.
+- **Older distros / ARM64:** build from source below.
+
 ## Build & Run
 
 ```bash

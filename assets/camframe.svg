@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="#1c1f24"/>
+  <!-- Corner viewfinder brackets -->
+  <path d="M58 92 V68 Q58 58 68 58 H92" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <path d="M164 58 H188 Q198 58 198 68 V92" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <path d="M198 164 V188 Q198 198 188 198 H164" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <path d="M92 198 H68 Q58 198 58 188 V164" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <!-- Lens ring -->
+  <circle cx="128" cy="128" r="56" fill="none" stroke="#34d399" stroke-width="16"/>
+  <!-- Inner lens dot -->
+  <circle cx="128" cy="128" r="20" fill="#34d399"/>
+</svg>

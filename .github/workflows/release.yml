@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-x86_64:
+    name: Build Linux x86_64 (Binary & AppImage)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libgtk-4-dev \
+            librsvg2-dev \
+            libgirepository1.0-dev \
+            desktop-file-utils \
+            patchelf \
+            file \
+            wget
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo builds
+        uses: Swatinem/rust-cache@v2
+
+      - name: Determine version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF#refs/tags/v}"
+          else
+            VER="$(grep -m1 '^version = ' Cargo.toml | cut -d '"' -f2)"
+          fi
+          echo "version=${VER}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "Building CamFrame v${VER}"
+
+      - name: Run tests
+        run: cargo test --release
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Stage standalone binary
+        run: |
+          VER="${{ steps.version.outputs.version }}"
+          cp target/release/camframe "camframe-${VER}-linux-x86_64"
+          chmod +x "camframe-${VER}-linux-x86_64"
+
+      - name: Download linuxdeploy and plugins
+        run: |
+          wget -qO linuxdeploy-x86_64.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          wget -qO linuxdeploy-plugin-gtk.sh \
+            https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh
+          wget -qO linuxdeploy-plugin-appimage-x86_64.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-gtk.sh linuxdeploy-plugin-appimage-x86_64.AppImage
+
+      - name: Build AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          NO_STRIP: "1"
+          DEPLOY_GTK_VERSION: "4"
+          ARCH: "x86_64"
+          LDAI_OUTPUT: "CamFrame-${{ steps.version.outputs.version }}-x86_64.AppImage"
+          PATH: "${{ github.workspace }}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        run: |
+          ./linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --executable target/release/camframe \
+            --desktop-file packaging/camframe.desktop \
+            --icon-file assets/camframe.png \
+            --plugin gtk \
+            --output appimage
+
+      - name: Smoke test artifacts
+        run: |
+          VER="${{ steps.version.outputs.version }}"
+          "./camframe-${VER}-linux-x86_64" --help
+          APPIMAGE_EXTRACT_AND_RUN=1 "./CamFrame-${VER}-x86_64.AppImage" --help
+
+      - name: Generate checksums
+        run: |
+          VER="${{ steps.version.outputs.version }}"
+          sha256sum "camframe-${VER}-linux-x86_64" "CamFrame-${VER}-x86_64.AppImage" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CamFrame v${{ steps.version.outputs.version }}
+          files: |
+            camframe-${{ steps.version.outputs.version }}-linux-x86_64
+            CamFrame-${{ steps.version.outputs.version }}-x86_64.AppImage
+            SHA256SUMS.txt
+          body: |
+            ### Downloads
+
+            - **`CamFrame-${{ steps.version.outputs.version }}-x86_64.AppImage`** — Bundles GTK 4 and runtime libraries. Make executable (`chmod +x CamFrame-${{ steps.version.outputs.version }}-x86_64.AppImage`) and run.
+            - **`camframe-${{ steps.version.outputs.version }}-linux-x86_64`** — Standalone binary (embedded UltraFace model, dynamically linked to system GTK 4). Make executable and run.
+            - **`SHA256SUMS.txt`** — SHA-256 checksums for both artifacts.
+
+            ### Compatibility
+
+            | Artifact | Architecture | Minimum `glibc` | System Requirements |
+            | --- | --- | --- | --- |
+            | **AppImage** | `x86_64` | `>= 2.39` (built on Ubuntu 24.04) | Ubuntu 24.04+, Debian 13+, Fedora 40+, Arch, openSUSE Tumbleweed, etc. |
+            | **Standalone Binary** | `x86_64` | `>= 2.39` (built on Ubuntu 24.04) | `glibc >= 2.39` and **GTK 4 >= 4.14** (`libgtk-4-1` / `gtk4`) installed |
+
+            - **Virtual Camera:** Requires the `v4l2loopback` kernel module (e.g., `v4l2loopback-dkms`). Once installed, click the **Load** button inside CamFrame (`pkexec`) to enable `/dev/video10` for Zoom, Google Meet, Teams, Discord, and OBS.
+            - **System Tray:** Works on KDE Plasma, Ubuntu GNOME, XFCE, Cinnamon, MATE, and Waybar. Vanilla GNOME requires the *AppIndicator and KStatusNotifierItem Support* extension.
+            - **Older distros / ARM64:** Build from source with `cargo build --release`.
+            - Tested with **Logitech Brio 500**; works with standard UVC/V4L2 webcams (software framing on all cameras, hardware UVC PTZ & focus control when exposed by the camera).

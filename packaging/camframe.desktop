@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=CamFrame
+Comment=Auto-framing and focus-control virtual webcam utility for Linux
+Exec=camframe
+Icon=camframe
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;Utility;
+StartupNotify=true
+StartupWMClass=io.github.camframe.app
