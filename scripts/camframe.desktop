@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=CamFrame
-Comment=Auto-framing and focus-control virtual webcam utility for Linux
-Exec=/home/greg/dev/brio500-linux/target/release/camframe
-Icon=camera-web
-Terminal=false
-Type=Application
-Categories=AudioVideo;Video;Utility;
-StartupNotify=true

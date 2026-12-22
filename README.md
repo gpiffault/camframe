@@ -48,7 +48,9 @@ Settings are automatically saved to `~/.config/camframe/config.toml`.
 
 ## Optional Desktop Entry
 ```bash
-cp scripts/camframe.desktop ~/.local/share/applications/
+install -Dm755 target/release/camframe ~/.local/bin/camframe
+install -Dm644 assets/camframe.svg ~/.local/share/icons/hicolor/scalable/apps/camframe.svg
+install -Dm644 packaging/camframe.desktop ~/.local/share/applications/camframe.desktop
 ```
 
 ## Notes
