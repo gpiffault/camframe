@@ -1,0 +1,25 @@
+[package]
+name = "camframe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Self-contained auto-framing & focus-control virtual webcam app for Linux"
+
+[dependencies]
+anyhow = "1"
+async-channel = "2"
+dirs = "6"
+fast_image_resize = "6"
+gtk4 = { version = "0.11", features = ["v4_12"] }
+ksni = { version = "0.3", features = ["blocking"] }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+tract-onnx = "0.23"
+v4l = "0.14"
+zune-core = "0.5"
+zune-jpeg = "0.5"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
